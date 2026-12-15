@@ -132,9 +132,9 @@
     .btn-primary {
       background: var(--primary);
       color: #FFFFFF;
-      padding: 11px 15px;
-      font-size: 14px;
-      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      min-height: 42px;
     }
 
     .btn-primary:hover {
@@ -315,6 +315,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     /* Tabs */
@@ -724,6 +725,7 @@
       <div class="section-top">
         <h2 class="section-title">Daftar Tugas &amp; Rekap</h2>
         <div class="action-group">
+          <button class="btn-secondary" id="btnExportTasksPdf" type="button">📄 PDF</button>
           <button class="btn-danger-soft" id="btnOpenResetModal" type="button">🗑 Reset</button>
           <button class="btn-primary" id="btnOpenTaskModal" type="button">+ Buat Tugas</button>
         </div>
@@ -755,7 +757,10 @@
     <div id="gaSectionUnits" class="hidden">
       <div class="section-top">
         <h2 class="section-title">Kelola Unit &amp; Servis</h2>
-        <button class="btn-primary" id="btnOpenAddUnit" type="button">+ Tambah Unit</button>
+        <div class="action-group">
+          <button class="btn-secondary" id="btnExportUnitsPdf" type="button">📄 PDF</button>
+          <button class="btn-primary" id="btnOpenAddUnit" type="button">+ Tambah Unit</button>
+        </div>
       </div>
       <div id="gaUnitsList"></div>
     </div>
@@ -1057,6 +1062,18 @@
         month: "short",
         year: "numeric"
       });
+    }
+
+    function statusLabelText(status) {
+      const map = {
+        assigned: "Menunggu",
+        in_progress: "Berjalan",
+        completed: "Selesai",
+        ready: "Ready",
+        in_use: "Dipakai",
+        maintenance: "Maintenance"
+      };
+      return map[status] || status;
     }
 
     function statusBadge(status) {
@@ -1386,16 +1403,20 @@
         : `<option value="">Tidak ada unit siap/tersedia</option>`;
     }
 
-    function renderGATasks() {
-      const container = document.getElementById("gaTasksList");
+    function getFilteredGATasks() {
       const tglFilter = document.getElementById("filterTanggal").value;
       const statusFilter = document.getElementById("filterStatus").value;
 
-      const filtered = cacheTasks.filter((t) => {
+      return cacheTasks.filter((t) => {
         const matchDate = !tglFilter || t.tanggal_tugas === tglFilter;
         const matchStatus = statusFilter === "all" || t.status === statusFilter;
         return matchDate && matchStatus;
       });
+    }
+
+    function renderGATasks() {
+      const container = document.getElementById("gaTasksList");
+      const filtered = getFilteredGATasks();
 
       if (!filtered.length) {
         container.innerHTML = `<div class="empty-state">Tidak ada tugas sesuai filter.</div>`;
@@ -1450,6 +1471,223 @@
             </div>`;
         })
         .join("");
+    }
+
+    // ==========================================
+    // EXPORT PDF (PRINT-READY VIEW)
+    // ==========================================
+    function openPrintPdfWindow(docTitle, subtitleText, tableHtml) {
+      const printWin = window.open("", "_blank", "width=900,height=700");
+      if (!printWin) {
+        showToast("Izinkan pop-up browser untuk membuka tampilan PDF.");
+        return;
+      }
+
+      const printedAt = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      printWin.document.open();
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(docTitle)}</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #0F172A;
+      margin: 24px;
+      font-size: 12px;
+    }
+    .report-header {
+      border-bottom: 2px solid #15803D;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .report-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: #166534;
+    }
+    .report-sub {
+      margin: 0;
+      color: #475569;
+      font-size: 12px;
+    }
+    .report-meta {
+      text-align: right;
+      color: #64748B;
+      font-size: 11px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid #CBD5E1;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #ECFDF5;
+      color: #166534;
+      font-weight: 700;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .no-print {
+      margin-bottom: 14px;
+    }
+    .btn-print {
+      background: #15803D;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media print {
+      body { margin: 12px; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="btn-print" type="button" onclick="window.print()">Simpan / Cetak PDF</button>
+  </div>
+  <div class="report-header">
+    <div>
+      <h1 class="report-title">${escapeHtml(docTitle)}</h1>
+      <p class="report-sub">${escapeHtml(subtitleText)}</p>
+    </div>
+    <div class="report-meta">
+      <div>SiDrive RS</div>
+      <div>Dicetak: ${escapeHtml(printedAt)}</div>
+    </div>
+  </div>
+  ${tableHtml}
+  <script>
+    window.addEventListener("load", () => {
+      setTimeout(() => window.print(), 200);
+    });
+  <\/script>
+</body>
+</html>`);
+      printWin.document.close();
+    }
+
+    function exportTasksToPdf() {
+      const rowsData = getFilteredGATasks();
+      if (!rowsData.length) {
+        showToast("Tidak ada data tugas untuk di-export.");
+        return;
+      }
+
+      const tglVal = document.getElementById("filterTanggal").value;
+      const statusVal = document.getElementById("filterStatus").value;
+      const filterDesc = `Tanggal: ${tglVal ? formatDate(tglVal) : "Semua"} • Status: ${statusVal === "all" ? "Semua" : statusLabelText(statusVal)} • Total: ${rowsData.length} tugas`;
+
+      const trs = rowsData
+        .map((t, idx) => {
+          const jarak =
+            t.odometer_awal != null && t.odometer_akhir != null
+              ? `${t.odometer_akhir - t.odometer_awal} KM`
+              : "-";
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(formatDate(t.tanggal_tugas))} ${escapeHtml(formatScheduledJam(t.jam_tugas))}</td>
+              <td>${escapeHtml(t.driver?.nama || "-")}</td>
+              <td>${escapeHtml(t.unit ? `${t.unit.nama_unit} (${t.unit.plat_nomor})` : "-")}</td>
+              <td>${escapeHtml(t.keperluan)}</td>
+              <td>${escapeHtml(t.lokasi_awal)} → ${escapeHtml(t.lokasi_akhir)}</td>
+              <td>${escapeHtml(formatTime(t.waktu_mulai))} - ${escapeHtml(formatTime(t.waktu_selesai))}</td>
+              <td class="num">${t.odometer_awal ?? "-"} / ${t.odometer_akhir ?? "-"}</td>
+              <td class="num">${escapeHtml(jarak)}</td>
+              <td>${escapeHtml(statusLabelText(t.status))}</td>
+            </tr>`;
+        })
+        .join("");
+
+      const tableHtml = `
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Jadwal</th>
+              <th>Driver</th>
+              <th>Unit</th>
+              <th>Keperluan</th>
+              <th>Rute</th>
+              <th>Aktual</th>
+              <th>Odo Awal/Akhir</th>
+              <th>Jarak</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${trs}</tbody>
+        </table>`;
+
+      openPrintPdfWindow("Rekap Penugasan Driver RS", filterDesc, tableHtml);
+    }
+
+    function exportUnitsToPdf() {
+      if (!cacheUnits.length) {
+        showToast("Tidak ada data unit untuk di-export.");
+        return;
+      }
+
+      const trs = cacheUnits
+        .map((u, idx) => {
+          const totalJarak = getUnitTotalDistance(u.id);
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(u.nama_unit)}</td>
+              <td>${escapeHtml(u.plat_nomor)}</td>
+              <td>${escapeHtml(statusLabelText(u.status_unit))}</td>
+              <td class="num">${u.odometer_terakhir ?? 0} KM</td>
+              <td class="num">${totalJarak} KM</td>
+            </tr>`;
+        })
+        .join("");
+
+      const tableHtml = `
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Unit</th>
+              <th>Plat Nomor</th>
+              <th>Status</th>
+              <th>Odometer Terakhir</th>
+              <th>Total Jarak Servis</th>
+            </tr>
+          </thead>
+          <tbody>${trs}</tbody>
+        </table>`;
+
+      openPrintPdfWindow(
+        "Laporan Armada & Monitoring Servis Unit",
+        `Total Unit: ${cacheUnits.length} armada`,
+        tableHtml
+      );
     }
 
     function openCreateTaskModal() {
@@ -1849,6 +2087,9 @@
 
     document.getElementById("filterTanggal").addEventListener("change", renderGATasks);
     document.getElementById("filterStatus").addEventListener("change", renderGATasks);
+
+    document.getElementById("btnExportTasksPdf").addEventListener("click", exportTasksToPdf);
+    document.getElementById("btnExportUnitsPdf").addEventListener("click", exportUnitsToPdf);
 
     document.getElementById("btnOpenTaskModal").addEventListener("click", openCreateTaskModal);
     document.getElementById("btnOpenResetModal").addEventListener("click", openResetModal);
