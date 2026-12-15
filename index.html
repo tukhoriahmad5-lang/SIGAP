@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#15803D" />
+  <title>SiDrive RS — Info & Tugas Driver</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-app: #F4F8F6;
+      --bg-card: #FFFFFF;
+      --bg-soft: #ECFDF5;
+      --primary: #15803D;
+      --primary-dark: #166534;
+      --primary-light: #DCFCE7;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #D1E7DD;
+      --danger: #DC2626;
+      --danger-dark: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --info: #0369A1;
+      --info-bg: #E0F2FE;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 11px 15px;
+      font-size: 14px;
+      min-height: 44px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+
+    .btn-warn-soft {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #FCD34D;
+      padding: 9px 12px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+
+    .btn-warn-soft:hover {
+      background: #FDE68A;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-dark);
+      border: 1px solid #FCA5A5;
+      padding: 9px 12px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+
+    .btn-danger-soft:hover {
+      background: #FECACA;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      font-size: 14px;
+      min-height: 46px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-dark);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid #CBD5E1;
+      padding: 8px 12px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Login PIN Screen */
+    .login-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .login-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .login-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--primary-dark);
+    }
+
+    .login-desc {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #FFFFFF;
+      transition: background-color 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+    }
+
+    .pin-error {
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 58px;
+      font-size: 22px;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .key-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .key-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sub-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Filter Bar */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row select,
+    .filter-row input {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-assigned {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge-in_progress {
+      background: var(--info-bg);
+      color: var(--info);
+    }
+
+    .badge-completed,
+    .badge-ready,
+    .badge-active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .badge-in_use {
+      background: var(--info-bg);
+      color: var(--info);
+    }
+
+    .badge-maintenance,
+    .badge-inactive {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      font-size: 13px;
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border-radius: 10px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .info-val {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .note-box {
+      font-size: 12px;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin: 8px 0 10px;
+      color: #1E293B;
+    }
+
+    .warning-box {
+      font-size: 13px;
+      background: var(--danger-bg);
+      border: 1px solid #FCA5A5;
+      color: var(--danger-dark);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: #FFFFFF;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Bottom Nav for GA */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .modal-title.danger {
+      color: var(--danger-dark);
+    }
+
+    .close-btn {
+      background: #F1F5F9;
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 70;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">RS</div>
+      <div>
+        <div class="brand-title">SiDrive RS</div>
+        <div class="brand-sub" id="headerSubtitle">Sistem Tugas &amp; Armada</div>
+      </div>
+    </div>
+    <div class="header-actions hidden" id="headerLoggedIn">
+      <span class="user-pill" id="headerUserName">-</span>
+      <button class="btn-outline" id="btnLogout" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LOGIN PIN 5 DIGIT -->
+  <section id="viewLogin" class="login-wrap">
+    <div class="login-card">
+      <h1 class="login-title">Masukkan PIN 5 Digit</h1>
+      <p class="login-desc">Ketik PIN akses untuk masuk sebagai GA atau Driver</p>
+
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="pin-error" id="pinError"></div>
+
+      <div class="keypad">
+        <button class="key-btn" type="button" data-key="1">1</button>
+        <button class="key-btn" type="button" data-key="2">2</button>
+        <button class="key-btn" type="button" data-key="3">3</button>
+        <button class="key-btn" type="button" data-key="4">4</button>
+        <button class="key-btn" type="button" data-key="5">5</button>
+        <button class="key-btn" type="button" data-key="6">6</button>
+        <button class="key-btn" type="button" data-key="7">7</button>
+        <button class="key-btn" type="button" data-key="8">8</button>
+        <button class="key-btn" type="button" data-key="9">9</button>
+        <button class="key-btn key-sub" type="button" data-key="clear">Hapus</button>
+        <button class="key-btn" type="button" data-key="0">0</button>
+        <button class="key-btn key-sub" type="button" data-key="back">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DRIVER -->
+  <section id="viewDriver" class="main-container hidden">
+    <div class="section-top">
+      <h2 class="section-title">Tugas Saya</h2>
+      <button class="btn-secondary" id="btnRefreshDriver" type="button">↻ Muat Ulang</button>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="tabDriverActive" type="button">Tugas Aktif</button>
+      <button class="sub-tab" id="tabDriverHistory" type="button">Riwayat Selesai</button>
+    </div>
+
+    <div id="driverTasksList"></div>
+  </section>
+
+  <!-- VIEW 3: GA -->
+  <section id="viewGA" class="main-container hidden">
+
+    <!-- GA Tab 1: Tugas -->
+    <div id="gaSectionTasks">
+      <div class="section-top">
+        <h2 class="section-title">Daftar Tugas &amp; Rekap</h2>
+        <div class="action-group">
+          <button class="btn-danger-soft" id="btnOpenResetModal" type="button">🗑 Reset</button>
+          <button class="btn-primary" id="btnOpenTaskModal" type="button">+ Buat Tugas</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <input type="date" id="filterTanggal" />
+        <select id="filterStatus">
+          <option value="all">Semua Status</option>
+          <option value="assigned">Menunggu</option>
+          <option value="in_progress">Berjalan</option>
+          <option value="completed">Selesai</option>
+        </select>
+      </div>
+
+      <div id="gaTasksList"></div>
+    </div>
+
+    <!-- GA Tab 2: Driver -->
+    <div id="gaSectionDrivers" class="hidden">
+      <div class="section-top">
+        <h2 class="section-title">Kelola Driver</h2>
+        <button class="btn-primary" id="btnOpenAddDriver" type="button">+ Tambah Driver</button>
+      </div>
+      <div id="gaDriversList"></div>
+    </div>
+
+    <!-- GA Tab 3: Unit -->
+    <div id="gaSectionUnits" class="hidden">
+      <div class="section-top">
+        <h2 class="section-title">Kelola Unit &amp; Servis</h2>
+        <button class="btn-primary" id="btnOpenAddUnit" type="button">+ Tambah Unit</button>
+      </div>
+      <div id="gaUnitsList"></div>
+    </div>
+
+    <!-- Bottom Navigation GA -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navGaTasks" type="button">
+        <span class="nav-icon">📋</span>
+        <span>Tugas</span>
+      </button>
+      <button class="nav-btn" id="navGaDrivers" type="button">
+        <span class="nav-icon">👤</span>
+        <span>Driver</span>
+      </button>
+      <button class="nav-btn" id="navGaUnits" type="button">
+        <span class="nav-icon">🚐</span>
+        <span>Unit</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- MODAL 1: GA Buat / Edit Tugas -->
+  <div class="modal-backdrop hidden" id="modalTask">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="taskModalFormTitle">Buat Tugas Baru</h3>
+        <button class="close-btn" type="button" data-close="modalTask">✕</button>
+      </div>
+      <form id="formTask">
+        <input type="hidden" id="taskEditId" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="taskTanggal">Tanggal Tugas</label>
+            <input type="date" id="taskTanggal" required />
+          </div>
+          <div class="form-group">
+            <label for="taskJam">Jam Tugas</label>
+            <input type="time" id="taskJam" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskDriver">Pilih Driver</label>
+          <select id="taskDriver" required></select>
+        </div>
+        <div class="form-group">
+          <label for="taskUnit">Pilih Unit Mobil</label>
+          <select id="taskUnit" required></select>
+        </div>
+        <div class="form-group">
+          <label for="taskKeperluan">Keperluan</label>
+          <input type="text" id="taskKeperluan" placeholder="Contoh: Rujukan pasien / Antar obat" required />
+        </div>
+        <div class="form-group">
+          <label for="taskLokasiAwal">Lokasi Awal</label>
+          <input type="text" id="taskLokasiAwal" placeholder="Contoh: IGD RS" required />
+        </div>
+        <div class="form-group">
+          <label for="taskLokasiAkhir">Lokasi Akhir</label>
+          <input type="text" id="taskLokasiAkhir" placeholder="Contoh: RS Rujukan / Apotek" required />
+        </div>
+
+        <div id="taskEditExtraFields" class="hidden">
+          <div class="form-group">
+            <label for="taskStatus">Status Tugas</label>
+            <select id="taskStatus">
+              <option value="assigned">Menunggu</option>
+              <option value="in_progress">Berjalan</option>
+              <option value="completed">Selesai</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="taskOdoAwal">Odometer Awal (KM)</label>
+              <input type="number" id="taskOdoAwal" min="0" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="taskOdoAkhir">Odometer Akhir (KM)</label>
+              <input type="number" id="taskOdoAkhir" min="0" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskCatatan">Catatan (Opsional)</label>
+          <textarea id="taskCatatan" rows="2" placeholder="Keterangan tambahan..."></textarea>
+        </div>
+        <button class="btn-primary btn-block" type="submit" id="btnSubmitTaskForm">Simpan Tugas</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Driver Mulai / Selesai Tugas -->
+  <div class="modal-backdrop hidden" id="modalDriverAction">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="driverModalTitle">Mulai Tugas</h3>
+        <button class="close-btn" type="button" data-close="modalDriverAction">✕</button>
+      </div>
+      <form id="formDriverAction">
+        <input type="hidden" id="actionTaskId" />
+        <input type="hidden" id="actionUnitId" />
+        <input type="hidden" id="actionMode" />
+
+        <div class="form-group">
+          <label for="actionOdometer" id="actionOdometerLabel">Angka Odometer Awal (KM)</label>
+          <input type="number" id="actionOdometer" min="0" step="1" required />
+        </div>
+
+        <div class="form-group">
+          <label for="actionCatatan">Catatan</label>
+          <textarea id="actionCatatan" rows="2" placeholder="Catatan perjalanan (opsional)..."></textarea>
+        </div>
+
+        <button class="btn-primary btn-block" type="submit" id="btnSubmitDriverAction">Simpan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GA Tambah / Edit Driver -->
+  <div class="modal-backdrop hidden" id="modalDriver">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="driverModalFormTitle">Tambah Driver</h3>
+        <button class="close-btn" type="button" data-close="modalDriver">✕</button>
+      </div>
+      <form id="formDriver">
+        <input type="hidden" id="driverEditId" />
+
+        <div class="form-group">
+          <label for="driverNama">Nama Lengkap</label>
+          <input type="text" id="driverNama" placeholder="Nama driver / staf" required />
+        </div>
+
+        <div class="form-group">
+          <label for="driverRole">Role</label>
+          <select id="driverRole" required>
+            <option value="driver">Driver</option>
+            <option value="ga">GA</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="driverPin">PIN 5 Digit (Angka saja)</label>
+          <input type="text" id="driverPin" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Contoh: 33333" required />
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="driverAktif" checked />
+          <label for="driverAktif" style="margin:0;">Akun Aktif</label>
+        </div>
+
+        <button class="btn-primary btn-block" type="submit">Simpan Data Driver</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: GA Tambah / Edit Unit -->
+  <div class="modal-backdrop hidden" id="modalUnit">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="unitModalFormTitle">Tambah Unit Mobil</h3>
+        <button class="close-btn" type="button" data-close="modalUnit">✕</button>
+      </div>
+      <form id="formUnit">
+        <input type="hidden" id="unitEditId" />
+
+        <div class="form-group">
+          <label for="unitNama">Nama Unit</label>
+          <input type="text" id="unitNama" placeholder="Contoh: Ambulans 01 / Avanza" required />
+        </div>
+
+        <div class="form-group">
+          <label for="unitPlat">Plat Nomor</label>
+          <input type="text" id="unitPlat" placeholder="Contoh: B 1234 RS" required />
+        </div>
+
+        <div class="form-group">
+          <label for="unitOdometer">Odometer Terakhir (KM)</label>
+          <input type="number" id="unitOdometer" min="0" step="1" value="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="unitStatus">Status Unit</label>
+          <select id="unitStatus" required>
+            <option value="ready">Ready (Siap)</option>
+            <option value="in_use">Sedang Dipakai</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+
+        <button class="btn-primary btn-block" type="submit">Simpan Data Unit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: GA Konfirmasi Reset Semua Task -->
+  <div class="modal-backdrop hidden" id="modalResetTasks">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title danger">Reset Semua Tugas</h3>
+        <button class="close-btn" type="button" data-close="modalResetTasks">✕</button>
+      </div>
+      <form id="formResetTasks">
+        <div class="warning-box" id="resetWarningText">
+          Tindakan ini akan menghapus <strong>seluruh data tugas</strong> di database secara permanen untuk menghemat kuota penyimpanan. Data Driver dan Unit tetap aman.
+        </div>
+
+        <div class="form-group">
+          <label for="resetConfirmInput">Ketik <strong>HAPUS</strong> untuk mengonfirmasi</label>
+          <input type="text" id="resetConfirmInput" autocomplete="off" placeholder="Ketik HAPUS" required />
+        </div>
+
+        <button class="btn-danger btn-block" type="submit">Hapus Semua Tugas Sekarang</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://kcljsschvunrkykwvprg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_8TL5TjAp6RpMqsk9QrvjOw_94r1n7Or";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SESSION_KEY = "sidrive_rs_user";
+    const SERVICE_RESET_KEY = "sidrive_rs_service_reset";
+
+    let currentUser = null;
+    let pinBuffer = "";
+    let driverSubTab = "active";
+    let gaActiveTab = "tasks";
+
+    let cacheUsers = [];
+    let cacheUnits = [];
+    let cacheTasks = [];
+
+    function getServiceResetMap() {
+      try {
+        return JSON.parse(localStorage.getItem(SERVICE_RESET_KEY)) || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function setUnitServiceResetNow(unitId) {
+      const map = getServiceResetMap();
+      map[unitId] = new Date().toISOString();
+      localStorage.setItem(SERVICE_RESET_KEY, JSON.stringify(map));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function nowTimeHM() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function formatTime(isoStr) {
+      if (!isoStr) return "-";
+      return new Date(isoStr).toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatScheduledJam(jamStr) {
+      if (!jamStr) return "-";
+      return String(jamStr).slice(0, 5);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      return new Date(dateStr + "T00:00:00").toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function statusBadge(status) {
+      const map = {
+        assigned: ["Menunggu", "badge-assigned"],
+        in_progress: ["Berjalan", "badge-in_progress"],
+        completed: ["Selesai", "badge-completed"],
+        ready: ["Ready", "badge-ready"],
+        in_use: ["Dipakai", "badge-in_use"],
+        maintenance: ["Maintenance", "badge-maintenance"]
+      };
+      const [label, cls] = map[status] || [status, "badge-assigned"];
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function renderPinDots() {
+      const dots = document.querySelectorAll("#pinDots .pin-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function resetPin() {
+      pinBuffer = "";
+      renderPinDots();
+    }
+
+    async function verifyPin() {
+      document.getElementById("pinError").textContent = "";
+      const { data, error } = await db
+        .from("users")
+        .select("*")
+        .eq("pin", pinBuffer)
+        .eq("aktif", true)
+        .maybeSingle();
+
+      if (error || !data) {
+        document.getElementById("pinError").textContent = "PIN tidak terdaftar atau tidak aktif.";
+        resetPin();
+        return;
+      }
+
+      currentUser = data;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      resetPin();
+      await enterApp();
+    }
+
+    function handleKeypad(key) {
+      document.getElementById("pinError").textContent = "";
+      if (key === "clear") {
+        resetPin();
+        return;
+      }
+      if (key === "back") {
+        pinBuffer = pinBuffer.slice(0, -1);
+        renderPinDots();
+        return;
+      }
+      if (pinBuffer.length < 5 && /^[0-9]$/.test(key)) {
+        pinBuffer += key;
+        renderPinDots();
+        if (pinBuffer.length === 5) {
+          verifyPin();
+        }
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("viewDriver").classList.add("hidden");
+      document.getElementById("viewGA").classList.add("hidden");
+      document.getElementById("headerLoggedIn").classList.add("hidden");
+      document.getElementById("headerSubtitle").textContent = "Sistem Tugas & Armada";
+      document.getElementById("viewLogin").classList.remove("hidden");
+      resetPin();
+    }
+
+    async function enterApp() {
+      document.getElementById("viewLogin").classList.add("hidden");
+      document.getElementById("headerLoggedIn").classList.remove("hidden");
+      document.getElementById("headerUserName").textContent = `${currentUser.nama} (${currentUser.role.toUpperCase()})`;
+
+      if (currentUser.role === "driver") {
+        document.getElementById("headerSubtitle").textContent = "Panel Driver";
+        document.getElementById("viewGA").classList.add("hidden");
+        document.getElementById("viewDriver").classList.remove("hidden");
+        await loadDriverData();
+      } else {
+        document.getElementById("headerSubtitle").textContent = "Panel General Affairs";
+        document.getElementById("viewDriver").classList.add("hidden");
+        document.getElementById("viewGA").classList.remove("hidden");
+        if (!document.getElementById("filterTanggal").value) {
+          document.getElementById("filterTanggal").value = todayISO();
+        }
+        await loadAllGAData();
+      }
+    }
+
+    async function loadDriverData() {
+      const [{ data: tasks }, { data: units }] = await Promise.all([
+        db
+          .from("tasks")
+          .select("*, units(nama_unit, plat_nomor, odometer_terakhir)")
+          .eq("driver_id", currentUser.id)
+          .order("created_at", { ascending: false }),
+        db.from("units").select("*")
+      ]);
+
+      cacheTasks = tasks || [];
+      cacheUnits = units || [];
+      renderDriverTasks();
+    }
+
+    function renderDriverTasks() {
+      const container = document.getElementById("driverTasksList");
+      const filtered = cacheTasks.filter((t) =>
+        driverSubTab === "active" ? t.status !== "completed" : t.status === "completed"
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Tidak ada tugas pada bagian ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((t) => {
+          const unitLabel = t.units ? `${t.units.nama_unit} (${t.units.plat_nomor})` : "-";
+          const kmDiff =
+            t.odometer_awal != null && t.odometer_akhir != null
+              ? `${t.odometer_akhir - t.odometer_awal} KM`
+              : "-";
+          const jadwalText = `${formatDate(t.tanggal_tugas)} • Jam ${formatScheduledJam(t.jam_tugas)}`;
+
+          let actionBtn = "";
+          if (t.status === "assigned") {
+            const defaultKm = t.units?.odometer_terakhir ?? 0;
+            actionBtn = `
+              <div class="card-actions">
+                <button class="btn-primary btn-block" type="button"
+                  onclick="openDriverActionModal('${t.id}', '${t.unit_id}', 'start', ${defaultKm}, '')">
+                  ▶ MULAI TUGAS
+                </button>
+              </div>`;
+          } else if (t.status === "in_progress") {
+            actionBtn = `
+              <div class="card-actions">
+                <button class="btn-primary btn-block" type="button"
+                  onclick="openDriverActionModal('${t.id}', '${t.unit_id}', 'complete', ${t.odometer_awal ?? 0}, '${(t.catatan || "").replace(/'/g, "\\'")}')">
+                  ✔ SELESAI TUGAS
+                </button>
+              </div>`;
+          }
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escapeHtml(t.keperluan)}</h3>
+                  <div class="card-meta">${jadwalText} • ${escapeHtml(unitLabel)}</div>
+                </div>
+                ${statusBadge(t.status)}
+              </div>
+
+              <div class="info-grid">
+                <div>
+                  <span class="info-label">Lokasi Awal</span>
+                  <span class="info-val">${escapeHtml(t.lokasi_awal)}</span>
+                </div>
+                <div>
+                  <span class="info-label">Lokasi Akhir</span>
+                  <span class="info-val">${escapeHtml(t.lokasi_akhir)}</span>
+                </div>
+                <div>
+                  <span class="info-label">Aktual Mulai - Selesai</span>
+                  <span class="info-val">${formatTime(t.waktu_mulai)} - ${formatTime(t.waktu_selesai)}</span>
+                </div>
+                <div>
+                  <span class="info-label">Odometer (Awal / Akhir / Jarak)</span>
+                  <span class="info-val">${t.odometer_awal ?? "-"} / ${t.odometer_akhir ?? "-"} (${kmDiff})</span>
+                </div>
+              </div>
+
+              ${t.catatan ? `<div class="note-box"><strong>Catatan:</strong> ${escapeHtml(t.catatan)}</div>` : ""}
+              ${actionBtn}
+            </div>`;
+        })
+        .join("");
+    }
+
+    function openDriverActionModal(taskId, unitId, mode, defaultOdo, existingNote) {
+      document.getElementById("actionTaskId").value = taskId;
+      document.getElementById("actionUnitId").value = unitId;
+      document.getElementById("actionMode").value = mode;
+      document.getElementById("actionOdometer").value = defaultOdo;
+      document.getElementById("actionCatatan").value = existingNote || "";
+
+      if (mode === "start") {
+        document.getElementById("driverModalTitle").textContent = "Mulai Tugas";
+        document.getElementById("actionOdometerLabel").textContent = "Angka Odometer Awal (KM)";
+        document.getElementById("btnSubmitDriverAction").textContent = "Konfirmasi Mulai";
+      } else {
+        document.getElementById("driverModalTitle").textContent = "Selesai Tugas";
+        document.getElementById("actionOdometerLabel").textContent = "Angka Odometer Akhir (KM)";
+        document.getElementById("btnSubmitDriverAction").textContent = "Simpan & Selesaikan";
+      }
+
+      openModal("modalDriverAction");
+    }
+
+    async function handleDriverActionSubmit(e) {
+      e.preventDefault();
+      const taskId = document.getElementById("actionTaskId").value;
+      const unitId = document.getElementById("actionUnitId").value;
+      const mode = document.getElementById("actionMode").value;
+      const odo = parseInt(document.getElementById("actionOdometer").value, 10);
+      const catatan = document.getElementById("actionCatatan").value.trim() || null;
+
+      if (Number.isNaN(odo) || odo < 0) {
+        showToast("Angka odometer tidak valid.");
+        return;
+      }
+
+      if (mode === "start") {
+        const { error: taskErr } = await db
+          .from("tasks")
+          .update({
+            status: "in_progress",
+            waktu_mulai: new Date().toISOString(),
+            odometer_awal: odo,
+            catatan
+          })
+          .eq("id", taskId);
+
+        if (taskErr) {
+          showToast("Gagal memulai tugas.");
+          return;
+        }
+
+        await db
+          .from("units")
+          .update({ status_unit: "in_use", odometer_terakhir: odo })
+          .eq("id", unitId);
+
+        showToast("Tugas dimulai.");
+      } else {
+        const taskObj = cacheTasks.find((item) => item.id === taskId);
+        if (taskObj && taskObj.odometer_awal != null && odo < taskObj.odometer_awal) {
+          showToast("Odometer akhir tidak boleh kurang dari awal.");
+          return;
+        }
+
+        const { error: taskErr } = await db
+          .from("tasks")
+          .update({
+            status: "completed",
+            waktu_selesai: new Date().toISOString(),
+            odometer_akhir: odo,
+            catatan
+          })
+          .eq("id", taskId);
+
+        if (taskErr) {
+          showToast("Gagal menyelesaikan tugas.");
+          return;
+        }
+
+        await db
+          .from("units")
+          .update({ status_unit: "ready", odometer_terakhir: odo })
+          .eq("id", unitId);
+
+        showToast("Tugas selesai dicatat.");
+      }
+
+      closeModal("modalDriverAction");
+      await loadDriverData();
+    }
+
+    async function loadAllGAData() {
+      const [{ data: users }, { data: units }, { data: tasks }] = await Promise.all([
+        db.from("users").select("*").order("nama", { ascending: true }),
+        db.from("units").select("*").order("nama_unit", { ascending: true }),
+        db
+          .from("tasks")
+          .select("*, driver:driver_id(nama), unit:unit_id(nama_unit, plat_nomor)")
+          .order("created_at", { ascending: false })
+      ]);
+
+      cacheUsers = users || [];
+      cacheUnits = units || [];
+      cacheTasks = tasks || [];
+
+      populateTaskFormOptions();
+      renderGATasks();
+      renderGADrivers();
+      renderGAUnits();
+    }
+
+    function populateTaskFormOptions(selectedDriverId = "", selectedUnitId = "") {
+      const driverSelect = document.getElementById("taskDriver");
+      const unitSelect = document.getElementById("taskUnit");
+
+      const activeDrivers = cacheUsers.filter(
+        (u) => u.role === "driver" && (u.aktif || u.id === selectedDriverId)
+      );
+      driverSelect.innerHTML = activeDrivers.length
+        ? activeDrivers
+            .map(
+              (d) =>
+                `<option value="${d.id}" ${d.id === selectedDriverId ? "selected" : ""}>${escapeHtml(d.nama)}${!d.aktif ? " (Nonaktif)" : ""}</option>`
+            )
+            .join("")
+        : `<option value="">Belum ada driver aktif</option>`;
+
+      const selectableUnits = cacheUnits.filter(
+        (u) => u.status_unit !== "maintenance" || u.id === selectedUnitId
+      );
+      unitSelect.innerHTML = selectableUnits.length
+        ? selectableUnits
+            .map(
+              (u) =>
+                `<option value="${u.id}" ${u.id === selectedUnitId ? "selected" : ""}>${escapeHtml(u.nama_unit)} (${escapeHtml(u.plat_nomor)}) — ${u.odometer_terakhir} KM${u.status_unit === "maintenance" ? " [Perawatan]" : ""}</option>`
+            )
+            .join("")
+        : `<option value="">Tidak ada unit siap/tersedia</option>`;
+    }
+
+    function renderGATasks() {
+      const container = document.getElementById("gaTasksList");
+      const tglFilter = document.getElementById("filterTanggal").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+
+      const filtered = cacheTasks.filter((t) => {
+        const matchDate = !tglFilter || t.tanggal_tugas === tglFilter;
+        const matchStatus = statusFilter === "all" || t.status === statusFilter;
+        return matchDate && matchStatus;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Tidak ada tugas sesuai filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((t) => {
+          const driverName = t.driver?.nama || "-";
+          const unitInfo = t.unit ? `${t.unit.nama_unit} (${t.unit.plat_nomor})` : "-";
+          const jarak =
+            t.odometer_awal != null && t.odometer_akhir != null
+              ? `${t.odometer_akhir - t.odometer_awal} KM`
+              : "-";
+          const jadwalText = `${formatDate(t.tanggal_tugas)} • Jam ${formatScheduledJam(t.jam_tugas)}`;
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escapeHtml(t.keperluan)}</h3>
+                  <div class="card-meta">${jadwalText} • Driver: <strong>${escapeHtml(driverName)}</strong> • ${escapeHtml(unitInfo)}</div>
+                </div>
+                ${statusBadge(t.status)}
+              </div>
+
+              <div class="info-grid">
+                <div>
+                  <span class="info-label">Rute</span>
+                  <span class="info-val">${escapeHtml(t.lokasi_awal)} → ${escapeHtml(t.lokasi_akhir)}</span>
+                </div>
+                <div>
+                  <span class="info-label">Aktual Mulai - Selesai</span>
+                  <span class="info-val">${formatTime(t.waktu_mulai)} - ${formatTime(t.waktu_selesai)}</span>
+                </div>
+                <div>
+                  <span class="info-label">Odometer Awal / Akhir</span>
+                  <span class="info-val">${t.odometer_awal ?? "-"} / ${t.odometer_akhir ?? "-"}</span>
+                </div>
+                <div>
+                  <span class="info-label">Jarak Tempuh</span>
+                  <span class="info-val">${jarak}</span>
+                </div>
+              </div>
+
+              ${t.catatan ? `<div class="note-box"><strong>Catatan:</strong> ${escapeHtml(t.catatan)}</div>` : ""}
+
+              <div class="card-actions">
+                <button class="btn-secondary" type="button" onclick="openEditTaskModal('${t.id}')">✎ Edit</button>
+                <button class="btn-danger-soft" type="button" onclick="handleDeleteTask('${t.id}')">🗑 Hapus</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function openCreateTaskModal() {
+      document.getElementById("taskModalFormTitle").textContent = "Buat Tugas Baru";
+      document.getElementById("btnSubmitTaskForm").textContent = "Simpan Tugas";
+      document.getElementById("taskEditId").value = "";
+      document.getElementById("taskEditExtraFields").classList.add("hidden");
+      document.getElementById("formTask").reset();
+      document.getElementById("taskTanggal").value = document.getElementById("filterTanggal").value || todayISO();
+      document.getElementById("taskJam").value = nowTimeHM();
+      populateTaskFormOptions();
+      openModal("modalTask");
+    }
+
+    function openEditTaskModal(id) {
+      const t = cacheTasks.find((item) => item.id === id);
+      if (!t) return;
+
+      document.getElementById("taskModalFormTitle").textContent = "Edit Tugas";
+      document.getElementById("btnSubmitTaskForm").textContent = "Simpan Perubahan";
+      document.getElementById("taskEditId").value = t.id;
+      document.getElementById("taskEditExtraFields").classList.remove("hidden");
+
+      document.getElementById("taskTanggal").value = t.tanggal_tugas || todayISO();
+      document.getElementById("taskJam").value = t.jam_tugas ? String(t.jam_tugas).slice(0, 5) : "";
+      populateTaskFormOptions(t.driver_id, t.unit_id);
+      document.getElementById("taskKeperluan").value = t.keperluan || "";
+      document.getElementById("taskLokasiAwal").value = t.lokasi_awal || "";
+      document.getElementById("taskLokasiAkhir").value = t.lokasi_akhir || "";
+      document.getElementById("taskStatus").value = t.status || "assigned";
+      document.getElementById("taskOdoAwal").value = t.odometer_awal ?? "";
+      document.getElementById("taskOdoAkhir").value = t.odometer_akhir ?? "";
+      document.getElementById("taskCatatan").value = t.catatan || "";
+
+      openModal("modalTask");
+    }
+
+    async function handleSaveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById("taskEditId").value;
+      const driver_id = document.getElementById("taskDriver").value;
+      const unit_id = document.getElementById("taskUnit").value;
+
+      if (!driver_id || !unit_id) {
+        showToast("Pilih driver dan unit terlebih dahulu.");
+        return;
+      }
+
+      const payload = {
+        tanggal_tugas: document.getElementById("taskTanggal").value || todayISO(),
+        jam_tugas: document.getElementById("taskJam").value || null,
+        driver_id,
+        unit_id,
+        keperluan: document.getElementById("taskKeperluan").value.trim(),
+        lokasi_awal: document.getElementById("taskLokasiAwal").value.trim(),
+        lokasi_akhir: document.getElementById("taskLokasiAkhir").value.trim(),
+        catatan: document.getElementById("taskCatatan").value.trim() || null
+      };
+
+      if (!id) {
+        payload.created_by = currentUser.id;
+        payload.status = "assigned";
+      } else {
+        const odoAwalRaw = document.getElementById("taskOdoAwal").value;
+        const odoAkhirRaw = document.getElementById("taskOdoAkhir").value;
+        payload.status = document.getElementById("taskStatus").value;
+        payload.odometer_awal = odoAwalRaw === "" ? null : parseInt(odoAwalRaw, 10);
+        payload.odometer_akhir = odoAkhirRaw === "" ? null : parseInt(odoAkhirRaw, 10);
+      }
+
+      const { error } = id
+        ? await db.from("tasks").update(payload).eq("id", id)
+        : await db.from("tasks").insert(payload);
+
+      if (error) {
+        showToast(id ? "Gagal memperbarui tugas." : "Gagal membuat tugas.");
+        return;
+      }
+
+      closeModal("modalTask");
+      showToast(id ? "Tugas diperbarui." : "Tugas berhasil dibuat.");
+      await loadAllGAData();
+    }
+
+    async function handleDeleteTask(id) {
+      const t = cacheTasks.find((item) => item.id === id);
+      const label = t ? `"${t.keperluan}"` : "tugas ini";
+      if (!confirm(`Hapus ${label}? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+      const { error } = await db.from("tasks").delete().eq("id", id);
+      if (error) {
+        showToast("Gagal menghapus tugas.");
+        return;
+      }
+
+      showToast("Tugas dihapus.");
+      await loadAllGAData();
+    }
+
+    function openResetModal() {
+      const totalTasks = cacheTasks.length;
+      document.getElementById("resetWarningText").innerHTML =
+        `Tindakan ini akan menghapus <strong>seluruh data tugas (${totalTasks} tugas)</strong> di database secara permanen agar kuota penyimpanan tetap lega. Data Driver dan Unit tidak akan terhapus.`;
+      document.getElementById("resetConfirmInput").value = "";
+      openModal("modalResetTasks");
+    }
+
+    async function handleResetAllTasks(e) {
+      e.preventDefault();
+      const confirmText = document.getElementById("resetConfirmInput").value.trim();
+      if (confirmText !== "HAPUS") {
+        showToast("Ketik HAPUS dengan huruf kapital untuk konfirmasi.");
+        return;
+      }
+
+      const { error } = await db
+        .from("tasks")
+        .delete()
+        .not("id", "is", null);
+
+      if (error) {
+        showToast("Gagal menghapus data tugas.");
+        return;
+      }
+
+      closeModal("modalResetTasks");
+      showToast("Semua data tugas berhasil direset.");
+      await loadAllGAData();
+    }
+
+    function renderGADrivers() {
+      const container = document.getElementById("gaDriversList");
+      if (!cacheUsers.length) {
+        container.innerHTML = `<div class="empty-state">Belum ada data pengguna.</div>`;
+        return;
+      }
+
+      container.innerHTML = cacheUsers
+        .map((u) => {
+          const statusCls = u.aktif ? "badge-active" : "badge-inactive";
+          const statusTxt = u.aktif ? "Aktif" : "Nonaktif";
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escapeHtml(u.nama)}</h3>
+                  <div class="card-meta">Role: <strong>${u.role.toUpperCase()}</strong> • PIN: <strong>${escapeHtml(u.pin)}</strong></div>
+                </div>
+                <span class="badge ${statusCls}">${statusTxt}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-secondary" type="button" onclick="openEditDriverModal('${u.id}')">✎ Edit Driver</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function openAddDriverModal() {
+      document.getElementById("driverModalFormTitle").textContent = "Tambah Driver";
+      document.getElementById("driverEditId").value = "";
+      document.getElementById("driverNama").value = "";
+      document.getElementById("driverRole").value = "driver";
+      document.getElementById("driverPin").value = "";
+      document.getElementById("driverAktif").checked = true;
+      openModal("modalDriver");
+    }
+
+    function openEditDriverModal(id) {
+      const u = cacheUsers.find((item) => item.id === id);
+      if (!u) return;
+      document.getElementById("driverModalFormTitle").textContent = "Edit Driver";
+      document.getElementById("driverEditId").value = u.id;
+      document.getElementById("driverNama").value = u.nama;
+      document.getElementById("driverRole").value = u.role;
+      document.getElementById("driverPin").value = u.pin;
+      document.getElementById("driverAktif").checked = !!u.aktif;
+      openModal("modalDriver");
+    }
+
+    async function handleSaveDriver(e) {
+      e.preventDefault();
+      const id = document.getElementById("driverEditId").value;
+      const nama = document.getElementById("driverNama").value.trim();
+      const role = document.getElementById("driverRole").value;
+      const pin = document.getElementById("driverPin").value.trim();
+      const aktif = document.getElementById("driverAktif").checked;
+
+      if (!/^[0-9]{5}$/.test(pin)) {
+        showToast("PIN harus tepat 5 digit angka.");
+        return;
+      }
+
+      const payload = { nama, role, pin, aktif };
+      const { error } = id
+        ? await db.from("users").update(payload).eq("id", id)
+        : await db.from("users").insert(payload);
+
+      if (error) {
+        showToast(error.code === "23505" ? "PIN sudah dipakai pengguna lain." : "Gagal menyimpan data driver.");
+        return;
+      }
+
+      closeModal("modalDriver");
+      showToast(id ? "Data driver diperbarui." : "Driver ditambahkan.");
+      await loadAllGAData();
+    }
+
+    function getUnitTotalDistance(unitId) {
+      const resetMap = getServiceResetMap();
+      const resetAtStr = resetMap[unitId];
+      const resetTime = resetAtStr ? new Date(resetAtStr).getTime() : 0;
+
+      return cacheTasks.reduce((sum, t) => {
+        if (
+          t.unit_id === unitId &&
+          t.status === "completed" &&
+          t.odometer_awal != null &&
+          t.odometer_akhir != null &&
+          t.odometer_akhir >= t.odometer_awal
+        ) {
+          const refTimeStr = t.waktu_selesai || t.created_at;
+          const refTime = refTimeStr ? new Date(refTimeStr).getTime() : 0;
+          if (!resetTime || refTime > resetTime) {
+            return sum + (t.odometer_akhir - t.odometer_awal);
+          }
+        }
+        return sum;
+      }, 0);
+    }
+
+    async function toggleUnitMaintenance(unitId, currentStatus) {
+      const isMaint = currentStatus === "maintenance";
+      const nextStatus = isMaint ? "ready" : "maintenance";
+
+      const { error } = await db
+        .from("units")
+        .update({ status_unit: nextStatus })
+        .eq("id", unitId);
+
+      if (error) {
+        showToast("Gagal mengubah status perawatan unit.");
+        return;
+      }
+
+      if (isMaint) {
+        setUnitServiceResetNow(unitId);
+        showToast("Perawatan selesai, status Ready & jarak servis di-reset ke 0 KM.");
+      } else {
+        showToast("Unit ditandai sedang perawatan.");
+      }
+
+      await loadAllGAData();
+    }
+
+    function renderGAUnits() {
+      const container = document.getElementById("gaUnitsList");
+      if (!cacheUnits.length) {
+        container.innerHTML = `<div class="empty-state">Belum ada data unit mobil.</div>`;
+        return;
+      }
+
+      container.innerHTML = cacheUnits
+        .map((u) => {
+          const totalJarak = getUnitTotalDistance(u.id);
+          const isMaint = u.status_unit === "maintenance";
+          const maintBtn = isMaint
+            ? `<button class="btn-primary" style="min-height:38px;padding:8px 12px;font-size:12px;" type="button" onclick="toggleUnitMaintenance('${u.id}', '${u.status_unit}')">✔ Selesai Perawatan</button>`
+            : `<button class="btn-warn-soft" type="button" onclick="toggleUnitMaintenance('${u.id}', '${u.status_unit}')">🔧 Perawatan</button>`;
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escapeHtml(u.nama_unit)}</h3>
+                  <div class="card-meta">Plat: <strong>${escapeHtml(u.plat_nomor)}</strong></div>
+                </div>
+                ${statusBadge(u.status_unit)}
+              </div>
+
+              <div class="info-grid">
+                <div>
+                  <span class="info-label">Odometer Terakhir</span>
+                  <span class="info-val">${u.odometer_terakhir ?? 0} KM</span>
+                </div>
+                <div>
+                  <span class="info-label">Total Jarak Ditempuh (Servis)</span>
+                  <span class="info-val">${totalJarak} KM</span>
+                </div>
+              </div>
+
+              <div class="card-actions">
+                ${maintBtn}
+                <button class="btn-secondary" type="button" onclick="openEditUnitModal('${u.id}')">✎ Edit Unit</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function openAddUnitModal() {
+      document.getElementById("unitModalFormTitle").textContent = "Tambah Unit Mobil";
+      document.getElementById("unitEditId").value = "";
+      document.getElementById("unitNama").value = "";
+      document.getElementById("unitPlat").value = "";
+      document.getElementById("unitOdometer").value = 0;
+      document.getElementById("unitStatus").value = "ready";
+      openModal("modalUnit");
+    }
+
+    function openEditUnitModal(id) {
+      const u = cacheUnits.find((item) => item.id === id);
+      if (!u) return;
+      document.getElementById("unitModalFormTitle").textContent = "Edit Unit Mobil";
+      document.getElementById("unitEditId").value = u.id;
+      document.getElementById("unitNama").value = u.nama_unit;
+      document.getElementById("unitPlat").value = u.plat_nomor;
+      document.getElementById("unitOdometer").value = u.odometer_terakhir ?? 0;
+      document.getElementById("unitStatus").value = u.status_unit;
+      openModal("modalUnit");
+    }
+
+    async function handleSaveUnit(e) {
+      e.preventDefault();
+      const id = document.getElementById("unitEditId").value;
+      const nama_unit = document.getElementById("unitNama").value.trim();
+      const plat_nomor = document.getElementById("unitPlat").value.trim().toUpperCase();
+      const odometer_terakhir = parseInt(document.getElementById("unitOdometer").value, 10) || 0;
+      const status_unit = document.getElementById("unitStatus").value;
+
+      const payload = { nama_unit, plat_nomor, odometer_terakhir, status_unit };
+      const { error } = id
+        ? await db.from("units").update(payload).eq("id", id)
+        : await db.from("units").insert(payload);
+
+      if (error) {
+        showToast(error.code === "23505" ? "Plat nomor sudah terdaftar." : "Gagal menyimpan data unit.");
+        return;
+      }
+
+      closeModal("modalUnit");
+      showToast(id ? "Data unit diperbarui." : "Unit ditambahkan.");
+      await loadAllGAData();
+    }
+
+    function switchGATab(tabName) {
+      gaActiveTab = tabName;
+      document.getElementById("gaSectionTasks").classList.toggle("hidden", tabName !== "tasks");
+      document.getElementById("gaSectionDrivers").classList.toggle("hidden", tabName !== "drivers");
+      document.getElementById("gaSectionUnits").classList.toggle("hidden", tabName !== "units");
+
+      document.getElementById("navGaTasks").classList.toggle("active", tabName === "tasks");
+      document.getElementById("navGaDrivers").classList.toggle("active", tabName === "drivers");
+      document.getElementById("navGaUnits").classList.toggle("active", tabName === "units");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll(".key-btn").forEach((btn) => {
+      btn.addEventListener("click", () => handleKeypad(btn.dataset.key));
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", logout);
+
+    document.getElementById("tabDriverActive").addEventListener("click", () => {
+      driverSubTab = "active";
+      document.getElementById("tabDriverActive").classList.add("active");
+      document.getElementById("tabDriverHistory").classList.remove("active");
+      renderDriverTasks();
+    });
+
+    document.getElementById("tabDriverHistory").addEventListener("click", () => {
+      driverSubTab = "history";
+      document.getElementById("tabDriverHistory").classList.add("active");
+      document.getElementById("tabDriverActive").classList.remove("active");
+      renderDriverTasks();
+    });
+
+    document.getElementById("btnRefreshDriver").addEventListener("click", async () => {
+      await loadDriverData();
+      showToast("Data diperbarui.");
+    });
+
+    document.getElementById("navGaTasks").addEventListener("click", () => switchGATab("tasks"));
+    document.getElementById("navGaDrivers").addEventListener("click", () => switchGATab("drivers"));
+    document.getElementById("navGaUnits").addEventListener("click", () => switchGATab("units"));
+
+    document.getElementById("filterTanggal").addEventListener("change", renderGATasks);
+    document.getElementById("filterStatus").addEventListener("change", renderGATasks);
+
+    document.getElementById("btnOpenTaskModal").addEventListener("click", openCreateTaskModal);
+    document.getElementById("btnOpenResetModal").addEventListener("click", openResetModal);
+    document.getElementById("formResetTasks").addEventListener("submit", handleResetAllTasks);
+
+    document.getElementById("formTask").addEventListener("submit", handleSaveTask);
+    document.getElementById("formDriverAction").addEventListener("submit", handleDriverActionSubmit);
+
+    document.getElementById("btnOpenAddDriver").addEventListener("click", openAddDriverModal);
+    document.getElementById("formDriver").addEventListener("submit", handleSaveDriver);
+
+    document.getElementById("btnOpenAddUnit").addEventListener("click", openAddUnitModal);
+    document.getElementById("formUnit").addEventListener("submit", handleSaveUnit);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    (async function init() {
+      const saved = localStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          if (currentUser?.id && currentUser?.role) {
+            await enterApp();
+            return;
+          }
+        } catch (_) {}
+      }
+      document.getElementById("viewLogin").classList.remove("hidden");
+    })();
+  </script>
+</body>
+</html>
