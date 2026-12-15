@@ -1,0 +1,10 @@
+{
+  "name": "SiDrive RS — Tugas & Armada",
+  "short_name": "SiDrive RS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#15803D",
+  "orientation": "portrait",
+  "icons": []
+}
