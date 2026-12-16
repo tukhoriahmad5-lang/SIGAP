@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidrive-rs-v10";
+const CACHE_NAME = "sidrive-rs-v11";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
