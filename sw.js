@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidrive-rs-v12";
+const CACHE_NAME = "sidrive-rs-v13";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
