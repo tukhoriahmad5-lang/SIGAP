@@ -50,7 +50,7 @@
     .app-header {
       position: sticky;
       top: 0;
-      z-30;
+      z-index: 30;
       background: #FFFFFF;
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -1880,23 +1880,24 @@
         return;
       }
 
+      let pushStatusMsg = "";
       if (!id) {
-        db.functions
-          .invoke("send-task-push", {
-            body: {
-              driver_id: payload.driver_id,
-              keperluan: payload.keperluan,
-              lokasi_awal: payload.lokasi_awal,
-              lokasi_akhir: payload.lokasi_akhir,
-              jam_tugas: payload.jam_tugas,
-              tanggal_tugas: payload.tanggal_tugas
-            }
-          })
-          .catch(() => {});
+        const { error: fnErr } = await db.functions.invoke("send-task-push", {
+          body: {
+            driver_id: payload.driver_id,
+            keperluan: payload.keperluan,
+            lokasi_awal: payload.lokasi_awal,
+            lokasi_akhir: payload.lokasi_akhir,
+            jam_tugas: payload.jam_tugas,
+            tanggal_tugas: payload.tanggal_tugas
+          }
+        });
+
+        pushStatusMsg = fnErr ? " (notifikasi gagal dipanggil)" : " & notifikasi dikirim";
       }
 
       closeModal("modalTask");
-      showToast(id ? "Tugas diperbarui." : "Tugas berhasil dibuat & notifikasi dikirim.");
+      showToast(id ? "Tugas diperbarui." : `Tugas berhasil dibuat${pushStatusMsg}.`);
       await loadAllGAData();
     }
 
